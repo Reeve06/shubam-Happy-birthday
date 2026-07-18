@@ -1,0 +1,1504 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&family=Press+Start+2P&display=swap');
+
+:root {
+  /* Day Theme (Default) */
+  --sky-top: #a1c4fd;
+  --sky-bottom: #c2e9fb;
+  --tree-trunk: #5d4037;
+  --tree-leaves: #4caf50;
+  --tree-leaves-glow: rgba(76, 175, 80, 0.4);
+  --ground-top: #81c784;
+  --ground-bottom: #388e3c;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --panel-bg: rgba(255, 255, 255, 0.7);
+  --panel-border: rgba(255, 255, 255, 0.5);
+  --panel-shadow: rgba(0, 0, 0, 0.1);
+  --btn-bg: #4f46e5;
+  --btn-hover: #4338ca;
+  --btn-text: #ffffff;
+  --accent: #f59e0b;
+  --gold-glow: rgba(245, 158, 11, 0.5);
+  
+  --transition-speed: 0.8s;
+  --font-sans: 'Outfit', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+  --font-game: 'Press Start 2P', monospace;
+}
+
+[data-theme="night"] {
+  /* Night Theme */
+  --sky-top: #0f172a;
+  --sky-bottom: #1e1b4b;
+  --tree-trunk: #3e2723;
+  --tree-leaves: #1b5e20;
+  --tree-leaves-glow: rgba(139, 92, 246, 0.5);
+  --ground-top: #1b5e20;
+  --ground-bottom: #0f2e12;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --panel-bg: rgba(15, 23, 42, 0.7);
+  --panel-border: rgba(255, 255, 255, 0.1);
+  --panel-shadow: rgba(0, 0, 0, 0.4);
+  --btn-bg: #8b5cf6;
+  --btn-hover: #7c3aed;
+  --btn-text: #ffffff;
+  --accent: #f43f5e;
+  --gold-glow: rgba(244, 63, 94, 0.6);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background var(--transition-speed) ease, color var(--transition-speed) ease;
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 8px 32px 0 var(--panel-shadow);
+  border-radius: 20px;
+  transition: background var(--transition-speed) ease, border var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1rem;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.4);
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background-color: var(--btn-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px 0 rgba(79, 70, 229, 0.6);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+/* Splash/Envelope Invitation Overlay */
+#splash-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  background: radial-gradient(circle, #2e1065 0%, #090514 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), visibility 1s;
+}
+
+#splash-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.envelope-wrapper {
+  perspective: 1000px;
+  cursor: pointer;
+  width: 320px;
+  height: 220px;
+  position: relative;
+  transition: transform 0.5s ease;
+}
+
+.envelope-wrapper:hover {
+  transform: translateY(-10px) scale(1.02);
+}
+
+.envelope {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: #e11d48;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+}
+
+.envelope::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 110px 160px 110px 160px;
+  border-color: transparent #f43f5e #f43f5e #f43f5e;
+  border-radius: 0 0 8px 8px;
+  z-index: 30;
+}
+
+/* Envelope flap */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 110px 160px 0 160px;
+  border-color: #be123c transparent transparent transparent;
+  transform-origin: top;
+  z-index: 40;
+  transition: transform 0.4s ease 0.2s;
+}
+
+.envelope-wrapper.open .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 10;
+  transition: transform 0.4s ease, z-index 0.2s ease 0.2s;
+}
+
+/* The card inside the envelope */
+.invitation-card {
+  position: absolute;
+  top: 10px;
+  left: 15px;
+  width: 290px;
+  height: 190px;
+  background-color: #fff;
+  border-radius: 4px;
+  z-index: 20;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s;
+}
+
+.envelope-wrapper.open .invitation-card {
+  transform: translateY(-130px);
+  z-index: 35;
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  color: #881337;
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.card-text {
+  font-size: 0.9rem;
+  color: #4c0519;
+  margin-bottom: 12px;
+}
+
+.card-btn {
+  background-color: #be123c;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  transition: background-color 0.2s;
+}
+
+.card-btn:hover {
+  background-color: #9f1239;
+}
+
+.envelope-shadow {
+  position: absolute;
+  bottom: -40px;
+  left: 10%;
+  width: 80%;
+  height: 10px;
+  background-color: rgba(0,0,0,0.5);
+  border-radius: 50%;
+  filter: blur(8px);
+  z-index: 5;
+}
+
+/* Audio & Settings Widgets (Top Corner) */
+.controls-header {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  z-index: 100;
+}
+
+.theme-switch {
+  width: 60px;
+  height: 30px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 30px;
+  position: relative;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+}
+
+.theme-switch-slider {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  position: absolute;
+  left: 4px;
+  transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55), background-color 0.4s;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+[data-theme="night"] .theme-switch-slider {
+  transform: translateX(30px);
+  background: #a78bfa;
+}
+
+.audio-mix-widget {
+  padding: 10px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 30px;
+}
+
+.sound-toggle {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sound-sliders {
+  display: flex;
+  gap: 8px;
+  max-width: 0;
+  overflow: hidden;
+  transition: max-width 0.5s ease-in-out, padding 0.5s;
+  align-items: center;
+}
+
+.audio-mix-widget:hover .sound-sliders,
+.audio-mix-widget.active .sound-sliders {
+  max-width: 250px;
+  padding-left: 10px;
+}
+
+.sound-control-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.sound-control-item input[type="range"] {
+  width: 50px;
+  height: 4px;
+  -webkit-appearance: none;
+  background: var(--text-secondary);
+  border-radius: 2px;
+  outline: none;
+  margin-top: 4px;
+}
+
+.sound-control-item input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  cursor: pointer;
+}
+
+/* Parallax Scrolling Stage */
+.parallax-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.parallax-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 110%;
+  height: 100%;
+  background-size: cover;
+  background-position: bottom center;
+  will-change: transform;
+}
+
+/* Layer backgrounds */
+.sky-layer {
+  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+  z-index: 1;
+}
+
+.sun-moon {
+  position: absolute;
+  top: 15%;
+  left: 70%;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background-color: #fef08a;
+  box-shadow: 0 0 40px #fef08a, 0 0 80px rgba(254, 240, 138, 0.4);
+  transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color var(--transition-speed), box-shadow var(--transition-speed);
+  z-index: 2;
+}
+
+[data-theme="night"] .sun-moon {
+  background-color: #cbd5e1;
+  box-shadow: 0 0 20px #e2e8f0, 0 0 40px rgba(226, 232, 240, 0.3), inset -15px -5px 0px rgba(0,0,0,0.1);
+  transform: translateY(-20px) scale(0.95);
+}
+
+.cloud-layer {
+  z-index: 3;
+  opacity: 0.6;
+}
+
+.cloud {
+  position: absolute;
+  background: white;
+  border-radius: 100px;
+  opacity: 0.8;
+  filter: blur(1px);
+}
+
+.cloud::before, .cloud::after {
+  content: '';
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+}
+
+.cloud-1 {
+  width: 150px;
+  height: 50px;
+  top: 25%;
+  left: 10%;
+  animation: floatCloud 45s linear infinite;
+}
+.cloud-1::before { width: 70px; height: 70px; top: -30px; left: 20px; }
+.cloud-1::after { width: 50px; height: 50px; top: -20px; left: 75px; }
+
+.cloud-2 {
+  width: 200px;
+  height: 60px;
+  top: 15%;
+  left: 55%;
+  animation: floatCloud 65s linear infinite;
+  animation-delay: -10s;
+}
+.cloud-2::before { width: 90px; height: 90px; top: -40px; left: 30px; }
+.cloud-2::after { width: 70px; height: 70px; top: -25px; left: 100px; }
+
+@keyframes floatCloud {
+  0% { transform: translateX(-20vw); }
+  100% { transform: translateX(110vw); }
+}
+
+.stars-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity var(--transition-speed) ease;
+  pointer-events: none;
+}
+
+[data-theme="night"] .stars-container {
+  opacity: 1;
+}
+
+/* Wishing tree coordinates */
+.tree-layer {
+  z-index: 10;
+  bottom: 0;
+  top: auto;
+  height: 90%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+/* Handlers for Interactive Sections */
+.main-content-scroller {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  overflow-y: scroll;
+  scroll-behavior: smooth;
+  z-index: 20;
+}
+
+.scroll-section {
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  overflow: hidden;
+}
+
+/* Home Section Styles */
+.hero-text-wrapper {
+  text-align: center;
+  z-index: 50;
+  pointer-events: auto;
+}
+
+.birthday-badge {
+  font-size: 0.9rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--accent);
+  text-shadow: 0 0 10px var(--gold-glow);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.main-title {
+  font-family: var(--font-serif);
+  font-size: 4rem;
+  font-weight: bold;
+  line-height: 1.1;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+  text-shadow: 0 4px 15px var(--panel-shadow);
+}
+
+.sub-title {
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 0 auto 30px auto;
+  line-height: 1.6;
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  animation: bounce 2s infinite;
+  cursor: pointer;
+  z-index: 100;
+}
+
+.arrow-down {
+  width: 20px;
+  height: 20px;
+  border-bottom: 2.5px solid var(--text-secondary);
+  border-right: 2.5px solid var(--text-secondary);
+  transform: rotate(45deg);
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translate(-50%, 0); }
+  40% { transform: translate(-50%, -10px); }
+  60% { transform: translate(-50%, -5px); }
+}
+
+/* Section Titles */
+.section-header {
+  text-align: center;
+  margin-bottom: 50px;
+  max-width: 600px;
+  z-index: 10;
+}
+
+.section-header h2 {
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.section-header p {
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+}
+
+/* THE WISHING TREE STYLES */
+.wishing-tree-scene {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.tree-illustration {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.tree-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 15px rgba(0,0,0,0.15));
+}
+
+.tree-trunk-path {
+  fill: var(--tree-trunk);
+  transition: fill var(--transition-speed) ease;
+}
+
+.tree-foliage-path {
+  fill: var(--tree-leaves);
+  filter: drop-shadow(0 0 10px var(--tree-leaves-glow));
+  transition: fill var(--transition-speed) ease, filter var(--transition-speed) ease;
+}
+
+/* Shubam's Photo Frame */
+.photo-frame-container {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 220px;
+  height: 290px;
+  z-index: 30;
+}
+
+.wooden-frame {
+  width: 100%;
+  height: 100%;
+  border: 10px solid #4e342e;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4), inset 0 0 10px rgba(0,0,0,0.5), 0 0 20px var(--gold-glow);
+  background-color: #3e2723;
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.5s ease;
+  cursor: pointer;
+}
+
+.wooden-frame:hover {
+  transform: scale(1.1) rotate(2deg);
+  box-shadow: 0 15px 30px rgba(0,0,0,0.5), inset 0 0 12px rgba(0,0,0,0.6), 0 0 35px var(--accent);
+}
+
+.wooden-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.2) contrast(1.1);
+  transition: filter 0.3s;
+}
+
+.wooden-frame:hover img {
+  filter: sepia(0) contrast(1);
+}
+
+.frame-tag {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--accent);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* Hanging Lanterns (Wishes) */
+.wishing-node {
+  position: absolute;
+  width: 40px;
+  height: 50px;
+  z-index: 35;
+  cursor: pointer;
+}
+
+.wishing-node::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  width: 2px;
+  height: 25px;
+  background-color: rgba(0,0,0,0.3);
+  transform-origin: top;
+  animation: swayLine 3s ease-in-out infinite alternate;
+}
+
+[data-theme="night"] .wishing-node::before {
+  background-color: rgba(255,255,255,0.2);
+}
+
+.lantern {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 30%, #fef08a 0%, #f59e0b 70%, #d97706 100%);
+  border-radius: 50% 50% 40% 40%;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15), 0 0 15px rgba(245, 158, 11, 0.4);
+  transform-origin: top center;
+  animation: swing 3s ease-in-out infinite alternate;
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.lantern::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 25%;
+  width: 50%;
+  height: 5px;
+  background-color: #78350f;
+  border-radius: 2px;
+}
+
+.lantern-glow {
+  position: absolute;
+  top: 20%;
+  left: 20%;
+  width: 60%;
+  height: 60%;
+  background: white;
+  border-radius: 50%;
+  filter: blur(5px);
+  opacity: 0.6;
+}
+
+.wishing-node:hover .lantern {
+  transform: scale(1.2) rotate(5deg);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25), 0 0 30px rgba(245, 158, 11, 0.8);
+  filter: brightness(1.1);
+}
+
+/* Sway and swing animations */
+@keyframes swing {
+  0% { transform: rotate(-8deg); }
+  100% { transform: rotate(8deg); }
+}
+@keyframes swayLine {
+  0% { transform: rotate(-5deg); }
+  100% { transform: rotate(5deg); }
+}
+
+/* Lantern Specific Positions on the foliage */
+.node-1 { top: 25%; left: 25%; animation-delay: 0s; }
+.node-2 { top: 15%; left: 48%; animation-delay: -0.7s; }
+.node-3 { top: 22%; left: 73%; animation-delay: -1.5s; }
+.node-4 { top: 38%; left: 15%; animation-delay: -2.2s; }
+.node-5 { top: 40%; left: 80%; animation-delay: -1.1s; }
+.node-6 { top: 35%; left: 30%; animation-delay: -0.4s; }
+.node-7 { top: 33%; left: 68%; animation-delay: -1.8s; }
+
+/* Interactive Wish Popup Board */
+.wish-board-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(15, 23, 42, 0.6);
+  z-index: 1000;
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.wish-board-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.wish-card-pop {
+  max-width: 450px;
+  width: 90%;
+  padding: 30px;
+  text-align: center;
+  transform: scale(0.85) rotate(-3deg);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+}
+
+.wish-board-overlay.active .wish-card-pop {
+  transform: scale(1) rotate(0deg);
+}
+
+.wish-avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 4px solid var(--accent);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  margin: -65px auto 15px auto;
+  background-color: #e2e8f0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+}
+
+.wish-author {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 5px;
+}
+
+.wish-relation {
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 800;
+  margin-bottom: 20px;
+}
+
+.wish-message {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  font-style: italic;
+  margin-bottom: 25px;
+}
+
+.close-wish-btn {
+  background-color: var(--btn-bg);
+  border: none;
+  color: white;
+  padding: 8px 24px;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.close-wish-btn:hover {
+  background-color: var(--btn-hover);
+  transform: scale(1.05);
+}
+
+/* TRIVIA RPG QUIZ PANEL */
+.trivia-container {
+  max-width: 600px;
+  width: 95%;
+  margin: 0 auto;
+  padding: 30px;
+  position: relative;
+  z-index: 10;
+}
+
+.rpg-dialog-box {
+  background: #0f172a;
+  border: 4px solid #f59e0b;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 15px rgba(245, 158, 11, 0.1);
+  padding: 25px;
+  color: #a7f3d0;
+  font-family: var(--font-game);
+  line-height: 1.8;
+  font-size: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 250px;
+}
+
+[data-theme="night"] .rpg-dialog-box {
+  border-color: #ec4899;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 0 15px rgba(236, 72, 153, 0.15);
+}
+
+.rpg-header {
+  border-bottom: 2px solid rgba(245, 158, 11, 0.3);
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fbbf24;
+}
+
+.rpg-header span {
+  font-size: 0.65rem;
+}
+
+.rpg-text {
+  flex-grow: 1;
+  margin-bottom: 20px;
+  min-height: 80px;
+}
+
+.rpg-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.rpg-option-btn {
+  background: transparent;
+  border: 2px solid #34d399;
+  color: #34d399;
+  border-radius: 6px;
+  padding: 10px 15px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-game);
+  font-size: 0.65rem;
+  width: 100%;
+  transition: all 0.2s ease;
+  position: relative;
+  padding-left: 25px;
+}
+
+.rpg-option-btn::before {
+  content: '>';
+  position: absolute;
+  left: 10px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.rpg-option-btn:hover {
+  background-color: rgba(52, 211, 153, 0.1);
+  color: white;
+  border-color: white;
+  padding-left: 30px;
+}
+
+.rpg-option-btn:hover::before {
+  opacity: 1;
+  left: 15px;
+}
+
+.rpg-score-tracker {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 20px;
+  font-family: var(--font-game);
+  font-size: 0.7rem;
+}
+
+.rpg-heart {
+  color: #ef4444;
+  font-size: 1rem;
+}
+
+.trivia-prize-lock {
+  text-align: center;
+  margin-top: 25px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.trivia-prize-lock.unlocked {
+  color: #10b981;
+  animation: pulseGreen 1.5s infinite;
+}
+
+@keyframes pulseGreen {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.03); text-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+  100% { transform: scale(1); }
+}
+
+/* FIREFLY CONSTELLATION BOARD STYLES */
+.constellation-wrapper {
+  max-width: 700px;
+  width: 95%;
+  margin: 0 auto;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.canvas-board-container {
+  width: 100%;
+  height: 400px;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid var(--panel-border);
+  box-shadow: 0 10px 30px var(--panel-shadow);
+  background-color: rgba(15, 23, 42, 0.6);
+  cursor: crosshair;
+}
+
+#constellation-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.canvas-instruction {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  pointer-events: none;
+  background-color: rgba(15, 23, 42, 0.8);
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.1);
+  font-weight: 500;
+}
+
+.canvas-controls {
+  margin-top: 15px;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  width: 100%;
+}
+
+/* VIRTUAL CAMPSITE CAKE STUDIO STYLES */
+.campsite-container {
+  max-width: 800px;
+  width: 95%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: center;
+  z-index: 10;
+}
+
+@media (max-width: 768px) {
+  .campsite-container {
+    grid-template-columns: 1fr;
+  }
+  .main-title {
+    font-size: 2.8rem;
+  }
+}
+
+.campsite-visuals {
+  position: relative;
+  height: 380px;
+  width: 100%;
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: 20px;
+  border: 1px solid var(--panel-border);
+  overflow: hidden;
+}
+
+/* CSS Fire Campfire */
+.campfire-spot {
+  position: absolute;
+  bottom: 20px;
+  left: 20%;
+  width: 80px;
+  height: 80px;
+  transform: translateX(-50%);
+}
+
+.fire-wood {
+  position: absolute;
+  bottom: 0;
+  width: 60px;
+  height: 15px;
+  background-color: #5c4037;
+  border-radius: 8px;
+  transform-origin: center;
+}
+
+.wood-1 { transform: rotate(-15deg); left: 10px; }
+.wood-2 { transform: rotate(15deg); right: 10px; }
+
+.fire-flame-wrapper {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  width: 60px;
+  height: 80px;
+  animation: fireFlicker 0.15s ease-in-out infinite alternate;
+}
+
+.flame {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  border-radius: 50% 50% 20% 20%;
+  transform-origin: bottom center;
+}
+
+.flame-red {
+  height: 100%;
+  background-color: #f43f5e;
+  filter: blur(1px);
+  opacity: 0.6;
+  animation: flameRise 1.2s infinite ease-in;
+}
+
+.flame-orange {
+  height: 80%;
+  width: 80%;
+  left: 10%;
+  background-color: #f97316;
+  filter: blur(1.5px);
+  opacity: 0.8;
+  animation: flameRise 1s infinite ease-in;
+  animation-delay: 0.2s;
+}
+
+.flame-yellow {
+  height: 50%;
+  width: 60%;
+  left: 20%;
+  background-color: #fbbf24;
+  filter: blur(2px);
+  animation: flameRise 0.8s infinite ease-in;
+  animation-delay: 0.4s;
+}
+
+@keyframes fireFlicker {
+  0% { transform: scaleX(0.95) scaleY(0.95); }
+  100% { transform: scaleX(1.05) scaleY(1.05); }
+}
+
+@keyframes flameRise {
+  0% { transform: scaleY(1); opacity: 0.9; }
+  50% { transform: scaleY(1.1) rotate(1deg); opacity: 0.7; }
+  100% { transform: scaleY(0.8) translateY(-20px); opacity: 0; }
+}
+
+/* Interactive Cake Layout */
+.cake-spot {
+  position: absolute;
+  bottom: 30px;
+  right: 15%;
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cake-table {
+  width: 220px;
+  height: 15px;
+  background-color: #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  margin-top: -5px;
+  z-index: 5;
+  transition: background-color var(--transition-speed) ease;
+}
+
+[data-theme="night"] .cake-table {
+  background-color: #334155;
+}
+
+.cake-canvas {
+  width: 160px;
+  height: 130px;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* Layered CSS Cake structure */
+.cake-layer {
+  width: 100%;
+  background-color: var(--cake-frosting, #f472b6);
+  border-radius: 10px 10px 4px 4px;
+  position: relative;
+  transition: background-color 0.4s;
+  box-shadow: inset 0 -10px 0 rgba(0,0,0,0.1), 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.cake-layer-bottom {
+  height: 50px;
+  width: 150px;
+  z-index: 10;
+}
+
+.cake-layer-top {
+  height: 40px;
+  width: 110px;
+  z-index: 15;
+  margin-bottom: -2px;
+  border-radius: 8px 8px 4px 4px;
+  --cake-frosting: #ec4899;
+}
+
+/* Toppings and Frosting Drips */
+.frosting-drip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  background-color: var(--cake-drip, #be185d);
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  justify-content: space-around;
+  overflow: hidden;
+  transition: background-color 0.4s;
+}
+
+.drip-drop {
+  width: 12px;
+  height: 15px;
+  background-color: var(--cake-drip, #be185d);
+  border-radius: 50%;
+  margin-top: -3px;
+  transition: background-color 0.4s;
+}
+
+.cake-toppings {
+  position: absolute;
+  top: -10px;
+  width: 90%;
+  height: 15px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 20;
+}
+
+.strawberry {
+  width: 14px;
+  height: 16px;
+  background-color: #ef4444;
+  border-radius: 50% 50% 40% 40%;
+  position: relative;
+  transform: rotate(-10deg);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.strawberry::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 4px;
+  width: 6px;
+  height: 4px;
+  background-color: #22c55e;
+  border-radius: 50%;
+}
+
+.sprinkles-container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* Candlesticks */
+.candles-holder {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  display: flex;
+  justify-content: space-around;
+  z-index: 25;
+}
+
+.candle {
+  width: 8px;
+  height: 30px;
+  background: linear-gradient(to right, #38bdf8 50%, #7dd3fc 50%);
+  background-size: 8px 6px;
+  border-radius: 3px 3px 0 0;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.candle:hover {
+  transform: scaleY(1.1);
+}
+
+.candle-wick {
+  position: absolute;
+  top: -6px;
+  left: 3px;
+  width: 2px;
+  height: 6px;
+  background-color: #475569;
+}
+
+.candle-flame {
+  position: absolute;
+  top: -18px;
+  left: -2px;
+  width: 12px;
+  height: 18px;
+  background: radial-gradient(circle at 50% 80%, #fbbf24 0%, #f97316 60%, rgba(244,63,94,0) 100%);
+  border-radius: 50% 50% 20% 20%;
+  animation: flicker 0.1s infinite alternate;
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 0.3s, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transform-origin: bottom center;
+}
+
+.candle.lit .candle-flame {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes flicker {
+  0% { transform: scale(1) rotate(-1deg); }
+  100% { transform: scale(1.05) rotate(1deg); }
+}
+
+/* Interactive Matchbox & Matches */
+.matchbox-holder {
+  position: absolute;
+  bottom: 20px;
+  left: 45%;
+  width: 40px;
+  height: 50px;
+  z-index: 30;
+}
+
+.matchstick {
+  width: 6px;
+  height: 45px;
+  background-color: #fbbf24;
+  border-radius: 2px;
+  position: absolute;
+  bottom: 0;
+  cursor: grab;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  transition: transform 0.2s;
+  z-index: 100;
+  transform-origin: bottom center;
+}
+
+.matchstick:active {
+  cursor: grabbing;
+}
+
+.matchstick-head {
+  width: 8px;
+  height: 10px;
+  background-color: #dc2626;
+  border-radius: 4px 4px 2px 2px;
+  position: absolute;
+  top: 0;
+  left: -1px;
+}
+
+.matchstick.ignited {
+  box-shadow: 0 0 15px #f97316;
+}
+
+.matchstick.ignited .matchstick-head {
+  background-color: #475569;
+}
+
+.matchstick-flame {
+  position: absolute;
+  top: -16px;
+  left: -4px;
+  width: 14px;
+  height: 20px;
+  background: radial-gradient(circle at 50% 80%, #fef08a 0%, #f97316 70%, rgba(220,38,38,0) 100%);
+  border-radius: 50% 50% 20% 20%;
+  animation: flicker 0.1s infinite alternate;
+  opacity: 0;
+  transform: scale(0);
+}
+
+.matchstick.ignited .matchstick-flame {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Cake Studio Controls Panel */
+.cake-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.customizer-group {
+  margin-bottom: 10px;
+}
+
+.customizer-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.color-dots {
+  display: flex;
+  gap: 12px;
+}
+
+.color-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: all 0.2s;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.color-dot:hover {
+  transform: scale(1.1);
+}
+
+.color-dot.active {
+  border-color: var(--text-primary);
+  transform: scale(1.1);
+}
+
+/* Blow out candles trigger overlay */
+.celebration-prompt {
+  text-align: center;
+  margin-top: 15px;
+  padding: 10px;
+  border-radius: 8px;
+  background-color: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: #10b981;
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: none;
+  animation: pulseGreen 2s infinite;
+}
+
+.celebration-prompt.active {
+  display: block;
+}
+
+.cake-instructions-box {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  background-color: var(--panel-bg);
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+}
+
+/* Starry particle effects overlay (Fireworks, falling leaves) */
+#celebration-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 999;
+  pointer-events: none;
+  display: block;
+}
+
+/* Custom Alert / Toast message */
+.toast-msg {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: rgba(15, 23, 42, 0.9);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  z-index: 10000;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  font-size: 0.9rem;
+}
+
+.toast-msg.active {
+  transform: translateX(-50%) translateY(0);
+}
